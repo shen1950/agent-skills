@@ -23,13 +23,13 @@ Agent 干活时会在项目根扔一堆一次性脚本和中间产物，干完�
 <!-- dotdir-junctions BEGIN -->
 ## 动文件之前先看它是不是 Junction（用户从 2026-11-22 起反复强调，2026-12-13 要求强制刻入）
 
-`~` 下的 Agent 点目录（`.claude`、`.codex`、`.workbuddy`、`.zcode`、`.qoder`、`.agents`、`.cache`、`.npm` 等共 103 个）本体都在 `D:\AIHome\<同名>`，C 侧只是 Junction 联接。全文规则：`C:/Users/LENOVO/.agents/rules/dotdir-junctions.md`。
+`~` 下的 Agent 点目录（`.claude`、`.codex`、`.workbuddy`、`.zcode`、`.qoder`、`.agents`、`.cache`、`.npm` 等共 103 个）本体都在 `<数据盘>\AIHome\<同名>`，C 侧只是 Junction 联接。全文规则：`C:/Users/LENOVO/.agents/rules/dotdir-junctions.md`。
 
 - **遍历会跟进联接**：`os.walk`、`Path.rglob`、`Get-ChildItem -Recurse` 默认都把 D 盘内容当成 C 侧文件列出来。归档、搬运、统计体积之前，先确认目标不是联接；`robocopy` 必须加 `/XJ`。
 - **判断只能用** `os.lstat(p).st_file_attributes & 0x400`。`os.path.islink()`、`Path.is_symlink()` 对联接都返回 False。
 - **删联接只删链**：`cmd /c rmdir "<联接>"`（不带 `/S`）或 `os.rmdir`。PowerShell 5.1 的 `Remove-Item -Recurse` 会穿透联接删掉 D 盘真实数据（2026-11-22 实际踩到）。Python 的 `shutil.rmtree` 在 3.13/3.14 上会拒绝作用在联接上，不会穿透。
 - 是联接就不算 C 盘占用，不要当垃圾清理，不要删掉重建。留 C 的例外只有 `.ssh`、`.config`。
-- 新装 Agent/工具要建点目录，先建在 `D:\AIHome\<名字>` 再 `mklink /J` 回 C，不要先建在 C。
+- 新装 Agent/工具要建点目录，先建在 `<数据盘>\AIHome\<名字>` 再 `mklink /J` 回 C，不要先建在 C。
 <!-- dotdir-junctions END -->
 
 ## 落点判断（一个问句）

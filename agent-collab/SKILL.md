@@ -24,11 +24,11 @@ description: >
 <!-- dotdir-junctions BEGIN -->
 ## C 盘 dot 目录 Junction 硬规则（2026-11-22 用户要求，2026-12-13 用户要求强制刻入，动 `~` 前必读）
 
-`~` 下的 Agent 点目录（`.claude`、`.codex`、`.workbuddy`、`.zcode`、`.qoder`、`.agents`、`.cache`、`.npm` 等共 103 个）**本体都在 `D:\AIHome\<同名>`**，C 侧只是 Junction 联接。C 盘是系统盘，只放系统；Agent 的 `.xxx` 目录一律放 D 盘、原位留联接。用户已为此反复强调多次，不再接受"不知道有这回事"。
+`~` 下的 Agent 点目录（`.claude`、`.codex`、`.workbuddy`、`.zcode`、`.qoder`、`.agents`、`.cache`、`.npm` 等共 103 个）**本体都在 `<数据盘>\AIHome\<同名>`**，C 侧只是 Junction 联接。C 盘是系统盘，只放系统；Agent 的 `.xxx` 目录一律放 D 盘、原位留联接。用户已为此反复强调多次，不再接受"不知道有这回事"。
 
 - 动任何 `~\.<xxx>` 之前，必须先读 `C:/Users/LENOVO/.agents/rules/dotdir-junctions.md`，并先判断它是不是联接（`(Get-Item 路径 -Force).Attributes -band [IO.FileAttributes]::ReparsePoint`）。
 - 是联接 → 数据在 D，不算 C 盘占用。禁止当 C 盘垃圾清理，禁止删掉重建，禁止在 C 侧新建同名真实目录。
-- 新装 Agent/工具要建点目录时，默认建在 `D:\AIHome\<名字>` 再 `mklink /J` 回 C，不要先建在 C。
+- 新装 Agent/工具要建点目录时，默认建在 `<数据盘>\AIHome\<名字>` 再 `mklink /J` 回 C，不要先建在 C。
 - 遍历会跟进联接：`os.walk`、`Path.rglob`、`Get-ChildItem -Recurse` 默认都把 D 盘内容当成 C 侧文件列出来，清理脚本遍历用户目录前必须先检测 ReparsePoint 并跳过。`robocopy` 必须加 `/XJ`。
 - 删联接只删链：`cmd /c rmdir "<联接>"`（不带 /S）或 `os.rmdir`。PowerShell 5.1 的 `Remove-Item -Recurse` 会穿透联接删掉 D 盘真实数据（2026-11-22 实际踩到）。Python `shutil.rmtree` 在 3.13/3.14 上会拒绝作用在联接上，不会穿透。
 - 判断是不是联接只能用 `os.lstat(p).st_file_attributes & 0x400`；`os.path.islink()`、`Path.is_symlink()` 对联接都返回 False。
